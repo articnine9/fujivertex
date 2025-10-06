@@ -1,0 +1,87 @@
+RewriteEngine On
+
+# ------------------------------------
+# Redirect HTTP or non-www to HTTPS + www
+# ------------------------------------
+RewriteCond %{HTTPS} !=on [OR]
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteRule ^(.*)$ https://www.fujivertex.com/$1 [R=301,L]
+
+# ------------------------------------
+# Remove .html from URL in browser
+# ------------------------------------
+RewriteCond %{THE_REQUEST} /([^.]+)\.html [NC]
+RewriteRule ^ /%1 [R=301,L]
+
+# Internally rewrite clean URL to .html file
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^([a-zA-Z0-9_-]+)$ $1.html [L]
+
+# ------------------------------------
+# Redirect index.html to root
+# ------------------------------------
+RewriteRule ^index\.html$ / [R=301,L]
+RewriteRule ^(.*)/index\.html$ /$1/ [R=301,L]
+
+# ------------------------------------
+# Custom 404 Page
+# ------------------------------------
+ErrorDocument 404 /404.html
+
+# -------------------------------
+# Security Headers
+# -------------------------------
+<IfModule mod_headers.c>
+  # Basic protections
+  Header set X-Content-Type-Options "nosniff"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+
+  # Content Security Policy (CSP)
+  Header set Content-Security-Policy "\
+    default-src 'self'; \
+    script-src 'self' 'unsafe-inline' \
+      https://www.googletagmanager.com \
+      https://www.google-analytics.com \
+      https://www.googleadservices.com \
+      https://www.google.com \
+      https://googleads.g.doubleclick.net \
+      https://cdnjs.cloudflare.com \
+      https://cdn.jsdelivr.net \
+      https://code.jquery.com \
+      https://stackpath.bootstrapcdn.com \
+      https://salesiq.zohopublic.in \
+      https://js.zohocdn.com; \
+    style-src 'self' 'unsafe-inline' https:; \
+    img-src 'self' data: https: \
+      https://www.google-analytics.com \
+      https://www.google.com \
+      https://cdnjs.cloudflare.com \
+      https://cdn.jsdelivr.net \
+      https://salesiq.zohopublic.in; \
+    font-src 'self' https: data: \
+      https://cdnjs.cloudflare.com \
+      https://cdn.jsdelivr.net; \
+    connect-src 'self' \
+      https://www.google-analytics.com \
+      https://analytics.google.com \
+      https://www.google.com \
+      https://www.googleadservices.com \
+      https://stats.g.doubleclick.net \
+      https://salesiq.zohopublic.in \
+      wss://vts.zohopublic.in \
+      https://cdn.jsdelivr.net \
+      https://stackpath.bootstrapcdn.com; \
+    frame-src \
+      https://www.googletagmanager.com \
+      https://www.google.com \
+      https://salesiq.zohopublic.in; \
+    frame-ancestors 'self';"
+</IfModule>
+
+# ------------------------------------
+# Serve sitemap.php as sitemap.xml
+# ------------------------------------
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
